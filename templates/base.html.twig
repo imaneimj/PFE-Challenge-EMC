@@ -1,24 +1,46 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
-        {% block stylesheets %}
-        {% endblock %}
-
-        {% block javascripts %}
-            {% block importmap %}{{ importmap('app') }}{% endblock %}
-        {% endblock %}
-
-        {% set frankenphp_hot_reload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphp_hot_reload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphp_hot_reload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
-    </head>
-    <body>
-        {% block body %}{% endblock %}
-    </body>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Médiathèques{% endblock %}</title>
+    <style>
+        body { font-family: system-ui, sans-serif; margin: 0; color: #222; background: #f6f7f9; }
+        nav { background: #1f3a5f; padding: .7rem 1.5rem; display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap; }
+        nav a { color: #fff; text-decoration: none; } nav .droite { margin-left: auto; color: #cfd8e6; }
+        main { max-width: 1050px; margin: 1.5rem auto; padding: 0 1rem; }
+        table { border-collapse: collapse; width: 100%; background: #fff; margin: .8rem 0 1.5rem; }
+        th, td { border: 1px solid #dde1e7; padding: .45rem .6rem; text-align: left; font-size: .93rem; }
+        th { background: #eef1f5; }
+        .card { background: #fff; border: 1px solid #dde1e7; border-radius: 6px; padding: 1rem; margin-bottom: 1rem; }
+        .flash-success { background: #e3f6e8; border: 1px solid #9fd5ae; padding: .6rem; margin-bottom: .8rem; }
+        .flash-error { background: #fde8e8; border: 1px solid #e3a3a3; padding: .6rem; margin-bottom: .8rem; }
+        input, select, button { padding: .4rem .6rem; font-size: .93rem; }
+        button { background: #1f3a5f; color: #fff; border: 0; border-radius: 4px; cursor: pointer; }
+        .retard { color: #b00020; font-weight: 600; }
+        .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="{{ path('app_catalogue') }}"><strong>Médiathèques</strong></a>
+    <a href="{{ path('app_catalogue') }}">Catalogue</a>
+    {% if is_granted('ROLE_ADHERENT') %}<a href="{{ path('app_espace') }}">Mon espace</a>{% endif %}
+    {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
+        <a href="{{ path('app_biblio') }}">Poste de prêt</a>
+        <a href="{{ path('app_stats') }}">Statistiques</a>
+        <a href="{{ path('admin') }}">Back-office</a>
+    {% endif %}
+    <span class="droite">
+        {% if app.user %}{{ app.user.userIdentifier }} · <a href="{{ path('app_logout') }}">Déconnexion</a>
+        {% else %}<a href="{{ path('app_login') }}">Connexion</a>{% endif %}
+    </span>
+</nav>
+<main>
+    {% for type, messages in app.flashes %}
+        {% for message in messages %}<div class="flash-{{ type }}">{{ message }}</div>{% endfor %}
+    {% endfor %}
+    {% block body %}{% endblock %}
+</main>
+</body>
 </html>

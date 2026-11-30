@@ -1,0 +1,31 @@
+{% extends 'base.html.twig' %}
+{% block title %}Catalogue{% endblock %}
+{% block body %}
+<h1>Catalogue</h1>
+<form method="get" class="card">
+    <input type="search" name="q" value="{{ q }}" placeholder="Titre, auteur, ISBN" size="35">
+    <select name="type">
+        <option value="">Tous les types</option>
+        {% for t in types %}<option value="{{ t.value }}"{% if t.value == type %} selected{% endif %}>{{ t.value }}</option>{% endfor %}
+    </select>
+    <button type="submit">Rechercher</button>
+</form>
+<p>{{ total }} résultat(s)</p>
+<table>
+    <tr><th>Titre</th><th>Type</th><th>Contributeurs</th></tr>
+    {% for o in oeuvres %}
+    <tr>
+        <td><a href="{{ path('app_oeuvre', {id: o.id}) }}">{{ o.titre }}</a></td>
+        <td>{{ o.type.value }}</td>
+        <td>{% for c in o.contributions %}{{ c.personne }} ({{ c.role.value }}){% if not loop.last %}, {% endif %}{% endfor %}</td>
+    </tr>
+    {% else %}
+    <tr><td colspan="3">Aucun document trouvé.</td></tr>
+    {% endfor %}
+</table>
+<p>
+    {% if page > 1 %}<a href="{{ path('app_catalogue', {q: q, type: type, page: page - 1}) }}">← Précédent</a>{% endif %}
+    Page {{ page }} / {{ pages }}
+    {% if page < pages %}<a href="{{ path('app_catalogue', {q: q, type: type, page: page + 1}) }}">Suivant →</a>{% endif %}
+</p>
+{% endblock %}
