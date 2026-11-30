@@ -23,6 +23,9 @@ class DashboardController extends AbstractDashboardController
     public function configureMenuItems(): iterable
     {
         yield MenuItem::linkToDashboard('Accueil', 'fa fa-home');
+        yield MenuItem::linkToRoute('Poste de prêt', 'fa fa-desktop', 'app_biblio');
+        yield MenuItem::linkToRoute('Statistiques', 'fa fa-chart-bar', 'app_stats');
+        yield MenuItem::linkToRoute('Site public', 'fa fa-globe', 'app_catalogue');
         yield MenuItem::section('Catalogue');
         yield MenuItem::linkTo(OeuvreCrudController::class, 'Œuvres', 'fa fa-book');
         yield MenuItem::linkTo(EditionCrudController::class, 'Éditions', 'fa fa-bookmark');
@@ -39,5 +42,8 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkTo(TransfertCrudController::class, 'Transferts', 'fa fa-truck');
         yield MenuItem::section('Réseau');
         yield MenuItem::linkTo(SiteCrudController::class, 'Sites', 'fa fa-building');
+        yield MenuItem::section('Administration')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(UtilisateurCrudController::class, 'Comptes utilisateurs', 'fa fa-user-shield')->setPermission('ROLE_ADMIN');
+        yield MenuItem::linkTo(JournalAuditCrudController::class, 'Journal d\'audit', 'fa fa-clipboard-list')->setPermission('ROLE_ADMIN');
     }
 }

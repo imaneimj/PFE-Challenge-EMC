@@ -1,0 +1,29 @@
+{% extends 'base.html.twig' %}
+{% block title %}Statistiques{% endblock %}
+{% block body %}
+<h1>Statistiques</h1>
+<div class="grille">
+    {% for libelle, valeur in compteurs %}
+    <div class="card"><div style="font-size:1.8rem;font-weight:700">{{ valeur }}</div>{{ libelle }}</div>
+    {% endfor %}
+</div>
+
+<h2>Taux de rotation par site (12 derniers mois)</h2>
+<p><small>Rotation = nombre de prêts / nombre d'exemplaires du site.</small></p>
+<table>
+    <tr><th>Site</th><th>Exemplaires</th><th>Prêts</th><th>Rotation</th></tr>
+    {% for r in rotation %}<tr><td>{{ r.nom }}</td><td>{{ r.exemplaires }}</td><td>{{ r.prets }}</td><td>{{ r.rotation }}</td></tr>{% endfor %}
+</table>
+
+<h2>Documents les plus empruntés</h2>
+<table>
+    <tr><th>Titre</th><th>Prêts</th></tr>
+    {% for t in top %}<tr><td>{{ t.titre }}</td><td>{{ t.nb }}</td></tr>{% else %}<tr><td colspan="2">Aucun prêt.</td></tr>{% endfor %}
+</table>
+
+<h2>Documents jamais empruntés (30 premiers)</h2>
+<table>
+    <tr><th>Titre</th></tr>
+    {% for j in jamais %}<tr><td>{{ j.titre }}</td></tr>{% else %}<tr><td>Tous les documents ont été empruntés.</td></tr>{% endfor %}
+</table>
+{% endblock %}

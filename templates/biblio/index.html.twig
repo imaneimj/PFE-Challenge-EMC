@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+{% block title %}Poste de prêt{% endblock %}
+{% block body %}
+<h1>Poste de prêt</h1>
+<div class="grille">
+    <form method="post" action="{{ path('app_biblio_preter') }}" class="card">
+        <h3>Prêter</h3>
+        <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+        <p><input name="numero" placeholder="N° adhérent (AD0001)" required></p>
+        <p><input name="code" placeholder="Code-barres (EX000001)" required></p>
+        <button type="submit">Enregistrer le prêt</button>
+    </form>
+    <form method="post" action="{{ path('app_biblio_rendre') }}" class="card">
+        <h3>Retour</h3>
+        <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+        <p><input name="code" placeholder="Code-barres" required></p>
+        <p><select name="etat"><option value="">En bon état</option><option value="abime">Abîmé</option></select></p>
+        <button type="submit">Enregistrer le retour</button>
+    </form>
+    <form method="post" action="{{ path('app_biblio_perdu') }}" class="card">
+        <h3>Exemplaire perdu</h3>
+        <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+        <p><input name="code" placeholder="Code-barres" required></p>
+        <button type="submit">Déclarer perdu</button>
+    </form>
+</div>
+
+<h2>Transferts en cours</h2>
+<table>
+    <tr><th>Exemplaire</th><th>De</th><th>Vers</th><th>Envoyé le</th><th></th></tr>
+    {% for t in transferts %}
+    <tr>
+        <td>{{ t.exemplaire.codeBarres }} — {{ t.exemplaire.edition.oeuvre.titre }}</td>
+        <td>{{ t.origine }}</td><td>{{ t.destination }}</td><td>{{ t.dateEnvoi|date('d/m/Y') }}</td>
+        <td><form method="post" action="{{ path('app_biblio_transfert', {id: t.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('biblio') }}"><button>Réceptionner</button></form></td>
+    </tr>
+    {% else %}<tr><td colspan="5">Aucun transfert en cours.</td></tr>{% endfor %}
+</table>
+
+<h2>Réservations mises de côté</h2>
+<form method="post" action="{{ path('app_biblio_expirer') }}">
+    <input type="hidden" name="_token" value="{{ csrf_token('biblio') }}">
+    <button type="submit">Expirer les réservations dépassées</button>
+</form>
+<table>
+    <tr><th>Adhérent</th><th>Document</th><th>Site</th><th>Expire le</th></tr>
+    {% for r in reservations %}
+    <tr><td>{{ r.adherent }}</td><td>{{ r.edition.oeuvre.titre }}</td><td>{{ r.siteRetrait }}</td><td>{{ r.expireLe|date('d/m/Y') }}</td></tr>
+    {% else %}<tr><td colspan="4">Aucune.</td></tr>{% endfor %}
+</table>
+
+<h2>Pénalités dues</h2>
+<table>
+    <tr><th>Adhérent</th><th>Motif</th><th>Montant</th><th></th></tr>
+    {% for p in penalites %}
+    <tr>
+        <td>{{ p.adherent }}</td><td>{{ p.motif }}</td><td>{{ p.montant }} €</td>
+        <td><form method="post" action="{{ path('app_biblio_payer', {id: p.id}) }}"><input type="hidden" name="_token" value="{{ csrf_token('biblio') }}"><button>Marquer payée</button></form></td>
+    </tr>
+    {% else %}<tr><td colspan="4">Aucune pénalité due.</td></tr>{% endfor %}
+</table>
+
+<h2>Dernières actions (journal d'audit)</h2>
+<table>
+    <tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Cible</th></tr>
+    {% for j in journal %}
+    <tr><td>{{ j.dateAction|date('d/m/Y H:i') }}</td><td>{{ j.utilisateur }}</td><td>{{ j.action }}</td><td>{{ j.cible }}</td></tr>
+    {% else %}<tr><td colspan="4">Aucune action enregistrée.</td></tr>{% endfor %}
+</table>
+{% endblock %}
