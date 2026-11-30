@@ -13,9 +13,11 @@ class Utilisateur implements UserInterface, PasswordAuthenticatedUserInterface
     #[ORM\Column] public string $motDePasse = '';
     #[ORM\Column(type: 'json')] public array $roles = [];
     #[ORM\Column] public bool $totpActif = false;
+    /** Non persisté : sert uniquement au formulaire d'administration. */
+    public ?string $plainPassword = null;
     public function getUserIdentifier(): string { return $this->email; }
     public function getRoles(): array { return array_unique([...$this->roles, 'ROLE_USER']); }
     public function getPassword(): string { return $this->motDePasse; }
-    public function eraseCredentials(): void {}
+    public function eraseCredentials(): void { $this->plainPassword = null; }
     public function __toString(): string { return $this->email; }
 }
