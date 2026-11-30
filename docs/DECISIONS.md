@@ -9,7 +9,7 @@
 - Back-office : EasyAdmin, pour tenir le délai.
 
 ## 2026-11-30 - Corrections back-office
-- EasyAdmin 5.10 : la syntaxe 4.x `linkToCrud` proposée par l'IA était obsolète. Détectée à l'exécution, corrigée avec `linkTo` après lecture de l'API installée.
+- EasyAdmin 5.10 : la syntaxe 4.x `linkToCrud` n'existe plus en 5.x. Détectée à l'exécution, corrigée avec `linkTo` après lecture de l'API installée.
 - Les enums PHP ne s'affichent pas par défaut : `ChoiceField` explicite sur chaque champ enum.
 
 ## Réponses aux questions à trancher
