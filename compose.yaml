@@ -10,6 +10,25 @@ services:
       - "3307:3306"
     volumes:
       - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  app:
+    build: .
+    depends_on:
+      database:
+        condition: service_healthy
+    ports:
+      - "8080:80"
+    environment:
+      APP_ENV: dev
+      APP_SECRET: ${APP_SECRET:-secret-de-demonstration-a-changer}
+      DATABASE_URL: "mysql://app:app@database:3306/mediatheque?serverVersion=8.0&charset=utf8mb4"
+      LOAD_DEMO_DATA: ${LOAD_DEMO_DATA:-1}
 
 volumes:
   db_data:
