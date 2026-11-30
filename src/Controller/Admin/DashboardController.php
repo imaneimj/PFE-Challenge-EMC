@@ -25,6 +25,7 @@ class DashboardController extends AbstractDashboardController
         yield MenuItem::linkToDashboard('Accueil', 'fa fa-home');
         yield MenuItem::linkToRoute('Poste de prêt', 'fa fa-desktop', 'app_biblio');
         yield MenuItem::linkToRoute('Statistiques', 'fa fa-chart-bar', 'app_stats');
+        yield MenuItem::linkToRoute('Import ISBN', 'fa fa-cloud-arrow-down', 'app_import');
         yield MenuItem::linkToRoute('Site public', 'fa fa-globe', 'app_catalogue');
         yield MenuItem::section('Catalogue');
         yield MenuItem::linkTo(OeuvreCrudController::class, 'Œuvres', 'fa fa-book');

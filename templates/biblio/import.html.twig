@@ -1,0 +1,26 @@
+{% extends 'base.html.twig' %}
+{% block title %}Import par ISBN{% endblock %}
+{% block body %}
+<h1>Import par ISBN (Open Library)</h1>
+<form method="post" class="card">
+    <input type="hidden" name="_token" value="{{ csrf_token('import') }}">
+    <p>Un ISBN pour une fiche unique, ou plusieurs (un par ligne) pour un lot de {{ max }} au maximum.</p>
+    <p><textarea name="isbns" rows="6" cols="40" placeholder="9780140328721&#10;9780306406157" required>{{ saisie }}</textarea></p>
+    <button type="submit">Importer</button>
+    <p><small>Les fiches créées sont marquées « à vérifier ». Aucune donnée existante n'est modifiée. Les exemplaires physiques se créent ensuite dans le back-office.</small></p>
+</form>
+
+{% if resultats is not null %}
+<h2>Résultat</h2>
+<table>
+    <tr><th>ISBN</th><th>Statut</th><th>Détail</th></tr>
+    {% for r in resultats %}
+    <tr>
+        <td>{{ r.isbn }}</td>
+        <td class="{{ r.statut == 'cree' ? '' : 'retard' }}">{{ r.statut }}</td>
+        <td>{{ r.message }}</td>
+    </tr>
+    {% else %}<tr><td colspan="3">Aucun ISBN saisi.</td></tr>{% endfor %}
+</table>
+{% endif %}
+{% endblock %}

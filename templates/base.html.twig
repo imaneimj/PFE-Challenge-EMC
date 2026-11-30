@@ -29,6 +29,7 @@
     {% if is_granted('ROLE_BIBLIOTHECAIRE') %}
         <a href="{{ path('app_biblio') }}">Poste de prêt</a>
         <a href="{{ path('app_stats') }}">Statistiques</a>
+        <a href="{{ path('app_import') }}">Import ISBN</a>
         <a href="{{ path('admin') }}">Back-office</a>
     {% endif %}
     <span class="droite">
