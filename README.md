@@ -6,7 +6,7 @@ Application Symfony 7.4 / MySQL 8 pour gérer un réseau de deux médiathèques.
 - [x] Niveau 1 - Modèle, migrations, fixtures, back-office
 - [x] Niveau 2 - Règles métier et tests
 - [ ] Niveau 3 - Comptes, catalogue public, statistiques
-- [ ] Niveau 4 - Import Open Library
+- [x] Niveau 4 - Import Open Library (ISBN unitaire et par lot : /biblio/import)
 - [ ] Niveau 5 - Docker et INSTALL.md
 
 ## Lancer (développement)

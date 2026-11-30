@@ -29,3 +29,16 @@
 - File d'attente : premier demandeur servi (date de demande, puis id). L'exemplaire est mis de côté (RESERVE) ou envoyé en transfert (EN_TRANSIT) vers le site de retrait.
 - Concurrence : transaction et verrou pessimiste (`PESSIMISTIC_WRITE`) sur l'exemplaire pour qu'il ne soit jamais prêté deux fois.
 - Limite connue : si plusieurs exemplaires d'une même édition sont RESERVE au moment d'une expiration, le premier trouvé est réattribué.
+## 2026-12-01 - Niveau 4 (Open Library)
+- API retenue : `https://openlibrary.org/api/books?bibkeys=ISBN:...&jscmd=data`, gratuite et sans clé. Un lot de N ISBN = **une seule requête** (bibkeys séparés par des virgules), avec User-Agent identifié, timeout de 8 s et durée maximale de 15 s, par respect des conditions d'usage.
+- Lot limité à 20 ISBN, pour borner la durée de la requête et l'usage de l'API.
+- Les ISBN sont normalisés (tirets et espaces retirés) et leur clé de contrôle est vérifiée (ISBN-10 et ISBN-13) **avant** tout appel réseau.
+- Réponse à la question « données incomplètes ou différentes » : le catalogue local fait foi.
+  - Un ISBN déjà présent n'est jamais réimporté ni modifié (statut « existant »).
+  - Chaque fiche importée est marquée `aVerifier`, et les champs manquants (auteurs, éditeur, année, couverture) sont signalés au bibliothécaire.
+  - Une fiche sans titre n'est pas créée : saisie manuelle.
+  - Si Open Library est indisponible, rien n'est créé, un message clair est affiché et la saisie manuelle reste possible dans le back-office.
+- Un titre identique à une œuvre existante rattache la nouvelle édition à cette œuvre (cohérent avec la décision « deux éditions d'un même roman = une œuvre »).
+- Les noms d'auteurs sont découpés par une heuristique simple (premier mot = prénom, reste = nom) : limite connue, corrigeable dans le back-office.
+- Sécurité : seule une URL de couverture en `https://` est conservée ; les données externes sont échappées par Twig ; import réservé aux bibliothécaires, protégé par CSRF et tracé dans le journal d'audit.
+- Les tests n'appellent jamais l'API réelle (`MockHttpClient`) : rapides et indépendants d'internet.
