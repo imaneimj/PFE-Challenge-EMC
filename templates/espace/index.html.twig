@@ -1,0 +1,58 @@
+{% extends 'base.html.twig' %}
+{% block title %}Mon espace{% endblock %}
+{% block body %}
+<h1>Bonjour {{ adherent.prenom }} {{ adherent.nom }}</h1>
+<p>Formule {{ adherent.formule }} · abonnement jusqu'au {{ adherent.finAbonnement|date('d/m/Y') }}</p>
+
+{% if penalites|length %}
+<div class="flash-error">Pénalités à régler : {% for p in penalites %}{{ p.montant }} € ({{ p.motif }}){% if not loop.last %}, {% endif %}{% endfor %}. Les emprunts sont bloqués tant qu'elles ne sont pas réglées.</div>
+{% endif %}
+
+<h2>Prêts en cours</h2>
+<table>
+    <tr><th>Document</th><th>Emprunté le</th><th>Échéance</th><th>Prolongations</th><th></th></tr>
+    {% for p in prets %}
+    <tr>
+        <td>{{ p.exemplaire.edition.oeuvre.titre }} <small>({{ p.exemplaire.codeBarres }})</small></td>
+        <td>{{ p.datePret|date('d/m/Y') }}</td>
+        <td class="{{ p.echeance < date('today') ? 'retard' : '' }}">{{ p.echeance|date('d/m/Y') }}</td>
+        <td>{{ p.nbProlongations }} / {{ adherent.formule.maxProlongations }}</td>
+        <td>
+            <form method="post" action="{{ path('app_pret_prolonger', {id: p.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
+                <button type="submit">Prolonger</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}<tr><td colspan="5">Aucun prêt en cours.</td></tr>{% endfor %}
+</table>
+
+<h2>Réservations</h2>
+<table>
+    <tr><th>Document</th><th>Site de retrait</th><th>Statut</th><th></th></tr>
+    {% for r in reservations %}
+    <tr>
+        <td>{{ r.edition.oeuvre.titre }}</td>
+        <td>{{ r.siteRetrait }}</td>
+        <td>
+            {% if r.statut.value == 'disponible' %}Disponible, à retirer avant le {{ r.expireLe|date('d/m/Y') }}
+            {% else %}En attente (position {{ positions[r.id] }}){% endif %}
+        </td>
+        <td>
+            <form method="post" action="{{ path('app_reservation_annuler', {id: r.id}) }}">
+                <input type="hidden" name="_token" value="{{ csrf_token('espace') }}">
+                <button type="submit">Annuler</button>
+            </form>
+        </td>
+    </tr>
+    {% else %}<tr><td colspan="4">Aucune réservation active.</td></tr>{% endfor %}
+</table>
+
+<h2>Historique (20 derniers retours)</h2>
+<table>
+    <tr><th>Document</th><th>Emprunté le</th><th>Rendu le</th></tr>
+    {% for p in historique %}
+    <tr><td>{{ p.exemplaire.edition.oeuvre.titre }}</td><td>{{ p.datePret|date('d/m/Y') }}</td><td>{{ p.dateRetour|date('d/m/Y') }}</td></tr>
+    {% else %}<tr><td colspan="3">Aucun historique.</td></tr>{% endfor %}
+</table>
+{% endblock %}
