@@ -1,25 +1,57 @@
 # Réseau de médiathèques - PFE Challenge EMC (Sujet 4)
 
-Application Symfony 7.4 / MySQL 8 pour gérer un réseau de deux médiathèques.
+Application web de gestion d'un réseau de deux médiathèques, développée avec Symfony 7.4, PHP 8.3 et MySQL 8.
 
-## Niveaux
-- [x] Niveau 1 - Modèle, migrations, fixtures, back-office
-- [x] Niveau 2 - Règles métier et tests
-- [ ] Niveau 3 - Comptes, catalogue public, statistiques
-- [x] Niveau 4 - Import Open Library (ISBN unitaire et par lot : /biblio/import)
-- [ ] Niveau 5 - Docker et INSTALL.md
+## Fonctionnalités
 
-## Lancer (développement)
-    docker compose up -d
-    composer install
-    php bin/console doctrine:migrations:migrate -n
-    php bin/console doctrine:fixtures:load -n
-    symfony server:start
+- **Niveau 1 — Modèle et administration :** entités Doctrine, enums, migrations, fixtures et back-office EasyAdmin.
+- **Niveau 2 — Gestion métier :** prêts, retours, prolongations, réservations, pénalités, transferts et gestion des exemplaires.
+- **Niveau 3 — Comptes et services :** authentification, rôles, contrôle d'accès, catalogue public, espace adhérent et statistiques.
+- **Niveau 4 — Import bibliographique :** recherche et import d'ouvrages par ISBN, à l'unité ou par lot, avec Open Library.
+- **Niveau 5 — Déploiement :** Dockerfile, Docker Compose, configuration Apache et initialisation automatique.
 
-Back-office : /admin. Comptes de démo : admin@mediatheque.test, biblio@mediatheque.test, adherent@mediatheque.test (mot de passe de démonstration : Demo1234!).
+## Technologies
+
+- PHP 8.3
+- Symfony 7.4
+- Doctrine ORM et migrations
+- MySQL 8
+- EasyAdmin
+- Twig
+- PHPUnit
+- Docker et Docker Compose
+
+## Installation
+
+Consulter [INSTALL.md](INSTALL.md) pour les prérequis, le lancement Docker et les comptes de démonstration.
+
+Lancement rapide :
+
+```bash
+docker compose --env-file .env.example up -d --build
+```
+
+Application : http://localhost:8080
+
+Back-office : http://localhost:8080/admin
+
+## Tests
+
+```bash
+php bin/phpunit
+```
+
+## Documentation complémentaire
+
+- [Installation](INSTALL.md)
+- [Modèle de données](docs/MODELE.md)
+- [Journal des décisions](docs/DECISIONS.md)
 
 ## Sécurité
-Hachage des mots de passe, CSRF sur le login, limitation des tentatives, accès /admin par rôle.
 
-## Documentation
-`docs/MODELE.md`, `docs/DECISIONS.md`.
+- Hachage des mots de passe.
+- Protection CSRF des formulaires sensibles.
+- Limitation des tentatives de connexion.
+- Contrôle d'accès selon les rôles.
+- Vérification de propriété des ressources de l'espace adhérent.
+- Journalisation des opérations sensibles.
